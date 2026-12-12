@@ -29,11 +29,9 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Create Android App with Custom Logo
+      - name: Accept Android SDK Licenses & Build APK
         run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           npm install -g cordova
           cordova create aura_app com.sundra.aura365 "AURA 365"
           rm -rf aura_app/www/*
