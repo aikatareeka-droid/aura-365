@@ -28,12 +28,15 @@ jobs:
         run: |
           if [ -f "aura-365-2027-github.zip" ]; then
             unzip -o aura-365-2027-github.zip -d .
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add index.html logo.png logo.svg manifest.json sw.js README.md
+            git commit -m "Extract AURA 365 app files" || true
+            git push || true
           fi
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
