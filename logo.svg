@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#141c3a"/>
+      <stop offset="100%" stop-color="#05070f"/>
+    </radialGradient>
+    <linearGradient id="glassRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38d9f5"/>
+      <stop offset="50%" stop-color="#ffd166"/>
+      <stop offset="100%" stop-color="#34eba8"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="10" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="115" fill="url(#bg)"/>
+  <g filter="url(#glow)" fill="none" stroke="url(#glassRing)" stroke-width="26" stroke-linecap="round">
+    <path d="M180 175 C110 175, 80 230, 80 256 C80 282, 110 337, 180 337 C235 337, 277 175, 332 175 C402 175, 432 230, 432 256 C432 282, 402 337, 332 337 C277 337, 235 175, 180 175 Z"/>
+  </g>
+  <path d="M180 175 C110 175, 80 230, 80 256 C80 282, 110 337, 180 337 C235 337, 277 175, 332 175 C402 175, 432 230, 432 256 C432 282, 402 337, 332 337 C277 337, 235 175, 180 175 Z" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="5"/>
+  <polygon points="256,222 284,256 256,290 228,256" fill="#ffffff" fill-opacity="0.92"/>
+</svg>

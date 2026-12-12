@@ -1,0 +1,17 @@
+{
+  "name": "AURA 365 — 2027 Personal Discipline System",
+  "short_name": "AURA 365",
+  "description": "1 January 2027 se 365 Din Gym, Duty, Nasha-Mukti, Diet aur Digital Marketing Discipline App",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#04060d",
+  "theme_color": "#04060d",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
