@@ -18,44 +18,148 @@ jobs:
             unzip -o aura-365-2027-github.zip -d .
           fi
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
       - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Accept Android SDK Licenses & Build APK
+      - name: Build Native Android WebView APK
         run: |
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
-          npm install -g cordova
-          cordova create aura_app com.sundra.aura365 "AURA 365"
-          rm -rf aura_app/www/*
-          cp index.html logo.png logo.svg manifest.json sw.js aura_app/www/
-          cat << 'EOF' > aura_app/config.xml
-          <?xml version='1.0' encoding='utf-8'?>
-          <widget id="com.sundra.aura365" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/cordova/ns/1.0">
-              <name>AURA 365</name>
-              <description>2027 Personal Discipline &amp; Transformation System</description>
-              <author>Sundra</author>
-              <content src="index.html" />
-              <icon src="www/logo.png" />
-              <preference name="Orientation" value="default" />
-              <preference name="BackgroundColor" value="0xff04060d" />
-              <allow-intent href="http://*/*" />
-              <allow-intent href="https://*/*" />
-          </widget>
+          mkdir -p "$ANDROID_HOME/licenses"
+          printf "\n24333f8a63b6825ea9c5514f83c2829b004d1fee" > "$ANDROID_HOME/licenses/android-sdk-license"
+          printf "\n84831b9409646a918e30573bab4c9c91346d8abd" > "$ANDROID_HOME/licenses/android-sdk-preview-license"
+
+          mkdir -p android-project/app/src/main/assets/www
+          mkdir -p android-project/app/src/main/java/com/sundra/aura365
+          mkdir -p android-project/app/src/main/res/drawable
+
+          cp index.html logo.png logo.svg manifest.json sw.js android-project/app/src/main/assets/www/
+          cp logo.png android-project/app/src/main/res/drawable/app_icon.png
+
+          cat << 'EOF' > android-project/settings.gradle
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "AURA365"
+          include ':app'
           EOF
-          cd aura_app
-          cordova platform add android
-          cordova build android
+
+          cat << 'EOF' > android-project/build.gradle
+          plugins {
+              id 'com.android.application' version '8.2.2' apply false
+          }
+          EOF
+
+          cat << 'EOF' > android-project/gradle.properties
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          EOF
+
+          cat << 'EOF' > android-project/app/build.gradle
+          plugins {
+              id 'com.android.application'
+          }
+          android {
+              namespace 'com.sundra.aura365'
+              compileSdk 34
+              defaultConfig {
+                  applicationId "com.sundra.aura365"
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName "1.0"
+              }
+              buildTypes {
+                  release {
+                      minifyEnabled false
+                  }
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          dependencies {
+              implementation 'androidx.appcompat:appcompat:1.6.1'
+          }
+          EOF
+
+          cat << 'EOF' > android-project/app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <application
+                  android:allowBackup="true"
+                  android:icon="@drawable/app_icon"
+                  android:label="AURA 365"
+                  android:theme="@style/Theme.AppCompat.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat << 'EOF' > android-project/app/src/main/java/com/sundra/aura365/MainActivity.java
+          package com.sundra.aura365;
+
+          import android.os.Bundle;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import androidx.appcompat.app.AppCompatActivity;
+
+          public class MainActivity extends AppCompatActivity {
+              private WebView webView;
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  webView = new WebView(this);
+                  WebSettings settings = webView.getSettings();
+                  settings.setJavaScriptEnabled(true);
+                  settings.setDomStorageEnabled(true);
+                  settings.setDatabaseEnabled(true);
+                  settings.setAllowFileAccess(true);
+                  webView.setWebViewClient(new WebViewClient());
+                  setContentView(webView);
+                  webView.loadUrl("file:///android_asset/www/index.html");
+              }
+
+              @Override
+              public void onBackPressed() {
+                  if (webView.canGoBack()) {
+                      webView.goBack();
+                  } else {
+                      super.onBackPressed();
+                  }
+              }
+          }
+          EOF
+
+          cd android-project
+          gradle wrapper --gradle-version 8.5
+          ./gradlew assembleDebug
 
       - name: Upload APK for Download
         uses: actions/upload-artifact@v4
         with:
-          name: AURA-365-2027-App
-          path: aura_app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
+          name: AURA-365-2027-APK
+          path: android-project/app/build/outputs/apk/debug/app-debug.apk
