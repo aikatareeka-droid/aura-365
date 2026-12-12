@@ -1,0 +1,63 @@
+name: Build AURA 365 Android APK
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract ZIP if uploaded directly
+        run: |
+          if [ -f "aura-365-2027-github.zip" ]; then
+            unzip -o aura-365-2027-github.zip -d .
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Create Android App with Custom Logo
+        run: |
+          npm install -g cordova
+          cordova create aura_app com.sundra.aura365 "AURA 365"
+          rm -rf aura_app/www/*
+          cp index.html logo.png logo.svg manifest.json sw.js aura_app/www/
+          cat << 'EOF' > aura_app/config.xml
+          <?xml version='1.0' encoding='utf-8'?>
+          <widget id="com.sundra.aura365" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/cordova/ns/1.0">
+              <name>AURA 365</name>
+              <description>2027 Personal Discipline &amp; Transformation System</description>
+              <author>Sundra</author>
+              <content src="index.html" />
+              <icon src="www/logo.png" />
+              <preference name="Orientation" value="default" />
+              <preference name="BackgroundColor" value="0xff04060d" />
+              <allow-intent href="http://*/*" />
+              <allow-intent href="https://*/*" />
+          </widget>
+          EOF
+          cd aura_app
+          cordova platform add android
+          cordova build android
+
+      - name: Upload APK for Download
+        uses: actions/upload-artifact@v4
+        with:
+          name: AURA-365-2027-App
+          path: aura_app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
